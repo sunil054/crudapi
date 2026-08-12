@@ -13,7 +13,11 @@ CRUD REST API built with Spring Boot 3, Spring Data JPA and an in-memory H2 data
 mvn spring-boot:run
 ```
 
-The API starts on http://localhost:8080 and the H2 console is available at http://localhost:8080/h2-console.
+The API starts on http://localhost:8080.
+
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- OpenAPI spec: http://localhost:8080/v3/api-docs
+- H2 console: http://localhost:8080/h2-console
 
 ## Test
 
