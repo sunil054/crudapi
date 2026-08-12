@@ -10,10 +10,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 @Entity
 @Table(name = "products")
 public class Product {
+
+    private static final int SCALE = 2;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,7 +30,7 @@ public class Product {
 
     @NotNull
     @PositiveOrZero
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
     @NotNull
@@ -41,7 +44,7 @@ public class Product {
     public Product(String name, String description, BigDecimal price, Integer quantity) {
         this.name = name;
         this.description = description;
-        this.price = price;
+        setPrice(price);
         this.quantity = quantity;
     }
 
@@ -70,7 +73,7 @@ public class Product {
     }
 
     public void setPrice(BigDecimal price) {
-        this.price = price;
+        this.price = price == null ? null : price.setScale(SCALE, RoundingMode.HALF_UP);
     }
 
     public Integer getQuantity() {

@@ -73,6 +73,39 @@ class ProductControllerTest {
     }
 
     @Test
+    void returnsConsistentErrorShapeForMalformedRequests() throws Exception {
+        mockMvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content("{\"name\":"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").exists());
+
+        mockMvc.perform(get("/api/products/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").exists());
+
+        mockMvc.perform(post("/api/products").contentType(MediaType.TEXT_PLAIN).content("hello"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void normalizesPriceScaleAcrossResponses() throws Exception {
+        String created = mockMvc.perform(post("/api/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new ProductPayload("Mouse", null, "1", 1))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.price").value(1.00))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Long id = objectMapper.readTree(created).get("id").asLong();
+
+        mockMvc.perform(get("/api/products/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.price").value(1.00));
+    }
+
+    @Test
     void rejectsInvalidPayload() throws Exception {
         mockMvc.perform(post("/api/products")
                         .contentType(MediaType.APPLICATION_JSON)
